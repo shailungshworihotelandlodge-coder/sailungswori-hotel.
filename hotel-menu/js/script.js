@@ -1,7 +1,30 @@
 
+// =====================================
+// GET ROOM NUMBER FROM QR CODE
+// =====================================
+
+const urlParams = new URLSearchParams(window.location.search);
+const roomParam = urlParams.get("room");
+
+const allowedRooms = ["101", "102", "103", "104", "105", "106", "107", "108", "109"];
+
+const roomNumber = allowedRooms.includes(roomParam) ? roomParam : "";
+
+if (roomNumber) {
+    document.getElementById("roomDisplay").textContent =
+        "Your Order - Room " + roomNumber;
+
+    document.getElementById("roomWelcome").textContent =
+        "Welcome! You are ordering from Room " + roomNumber;
+}
+
+
+// =====================================
 // HOTEL MENU ITEMS
+// =====================================
 
 const menu = [
+
     // BREAKFAST
     { name: "Milk Tea", price: 100, category: "Breakfast", image: "milk-tea-chiya.jpg" },
     { name: "Black Tea", price: 50, category: "Breakfast", image: "black-tea.jpg" },
@@ -83,17 +106,23 @@ const menu = [
     { name: "Espresso Bomb", price: 150, category: "Other Drinks", image: "espresso-bomb.jpg" },
     { name: "Hot Chocolate", price: 150, category: "Other Drinks", image: "hot-chocolate.png" },
     { name: "Virgin Mojito", price: 150, category: "Other Drinks", image: "virgin-mojito.png" }
+
 ];
 
 
+// =====================================
 // CART
+// =====================================
 
 let cart = [];
 
 
+// =====================================
 // DISPLAY MENU
+// =====================================
 
 function displayMenu(items = menu) {
+
     const container = document.getElementById("menuContainer");
 
     if (items.length === 0) {
@@ -102,31 +131,40 @@ function displayMenu(items = menu) {
     }
 
     container.innerHTML = items.map(item => {
+
         const index = menu.indexOf(item);
 
         return `
             <div class="item">
+
                 <img
                     src="images/${item.image}"
                     alt="${item.name}"
                     class="food-image"
                     onerror="this.onerror=null; this.src='images/no-image.jpeg';"
                 >
+
                 <h3>${item.name}</h3>
                 <p class="category-name">${item.category}</p>
                 <p class="price">Rs. ${item.price}</p>
+
                 <button onclick="addToCart(${index})">
                     + Add to Order
                 </button>
+
             </div>
         `;
+
     }).join("");
 }
 
 
+// =====================================
 // FILTER MENU
+// =====================================
 
 function filterMenu(category, button) {
+
     document.querySelectorAll(".category-btn").forEach(btn => {
         btn.classList.remove("active");
     });
@@ -144,9 +182,12 @@ function filterMenu(category, button) {
 }
 
 
+// =====================================
 // SEARCH MENU
+// =====================================
 
 function searchMenu() {
+
     const searchValue = document
         .getElementById("searchInput")
         .value
@@ -166,22 +207,29 @@ function searchMenu() {
 }
 
 
+// =====================================
 // ADD TO CART
+// =====================================
 
 function addToCart(index) {
+
     const selectedItem = menu[index];
 
     const existingItem = cart.find(item => item.index === index);
 
     if (existingItem) {
+
         existingItem.quantity++;
+
     } else {
+
         cart.push({
             index: index,
             name: selectedItem.name,
             price: selectedItem.price,
             quantity: 1
         });
+
     }
 
     updateCart();
@@ -193,9 +241,12 @@ function addToCart(index) {
 }
 
 
+// =====================================
 // CHANGE QUANTITY
+// =====================================
 
 function changeQuantity(index, amount) {
+
     const item = cart.find(item => item.index === index);
 
     if (!item) return;
@@ -210,34 +261,47 @@ function changeQuantity(index, amount) {
 }
 
 
+// =====================================
 // REMOVE ITEM
+// =====================================
 
 function removeFromCart(index) {
+
     cart = cart.filter(item => item.index !== index);
+
     updateCart();
 }
 
 
+// =====================================
 // UPDATE CART
+// =====================================
 
 function updateCart() {
+
     const cartItems = document.getElementById("cartItems");
     const totalElement = document.getElementById("total");
 
     if (cart.length === 0) {
+
         cartItems.innerHTML = '<p class="empty-cart">Your cart is empty.</p>';
+
         totalElement.textContent = "0";
+
         return;
     }
 
     let total = 0;
 
     cartItems.innerHTML = cart.map(item => {
+
         const itemTotal = item.price * item.quantity;
+
         total += itemTotal;
 
         return `
             <div class="cart-item">
+
                 <div>
                     <span class="cart-item-name">${item.name}</span>
                     <br>
@@ -245,38 +309,55 @@ function updateCart() {
                 </div>
 
                 <div class="cart-controls">
+
                     <button onclick="changeQuantity(${item.index}, -1)">−</button>
+
                     <span>${item.quantity}</span>
+
                     <button onclick="changeQuantity(${item.index}, 1)">+</button>
+
                     <button class="remove-btn" onclick="removeFromCart(${item.index})">×</button>
+
                 </div>
+
             </div>
         `;
+
     }).join("");
 
     totalElement.textContent = total;
 }
 
 
+// =====================================
 // SEND ORDER TO WHATSAPP
+// =====================================
 
 function sendWhatsAppOrder() {
 
     if (cart.length === 0) {
+
         alert("Please add items to your order first.");
+
         return;
     }
 
     let message = "*Sailungswori Hotel and Lodge*\n\n";
+
+    message += "*Room Number: " + (roomNumber || "Not specified") + "*\n\n";
+
     message += "*New Food Order:*\n\n";
 
     let total = 0;
 
     cart.forEach(item => {
-        let itemTotal = item.price * item.quantity;
+
+        const itemTotal = item.price * item.quantity;
+
         total += itemTotal;
 
         message += `${item.name} x ${item.quantity} - Rs. ${itemTotal}\n`;
+
     });
 
     message += "\n*Total: Rs. " + total + "*";
@@ -290,57 +371,83 @@ function sendWhatsAppOrder() {
     window.open(whatsappURL, "_blank");
 }
 
+
+// =====================================
 // SLIDING BANNER
+// =====================================
 
 let currentSlide = 0;
 
 const slides = document.querySelectorAll(".slide");
+
 const dotsContainer = document.getElementById("sliderDots");
 
+
 function showSlide(index) {
+
     if (slides.length === 0) return;
 
     currentSlide = (index + slides.length) % slides.length;
 
     slides.forEach((slide, i) => {
+
         slide.classList.toggle("active", i === currentSlide);
+
     });
 
     document.querySelectorAll(".dot").forEach((dot, i) => {
+
         dot.classList.toggle("active", i === currentSlide);
+
     });
 }
 
+
 function changeSlide(direction) {
+
     showSlide(currentSlide + direction);
+
 }
 
+
 function createDots() {
+
     dotsContainer.innerHTML = "";
 
     slides.forEach((slide, index) => {
+
         const dot = document.createElement("button");
 
         dot.className = "dot";
+
         dot.setAttribute("aria-label", "Go to slide " + (index + 1));
 
         dot.addEventListener("click", () => {
+
             showSlide(index);
+
         });
 
         dotsContainer.appendChild(dot);
+
     });
 
     showSlide(0);
 }
 
+
 createDots();
 
+
 setInterval(() => {
+
     changeSlide(1);
+
 }, 4000);
 
 
+// =====================================
 // INITIAL DISPLAY
+// =====================================
 
 displayMenu();
