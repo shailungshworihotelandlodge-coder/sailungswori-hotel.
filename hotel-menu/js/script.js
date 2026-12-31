@@ -261,41 +261,23 @@ function updateCart() {
 // SEND ORDER TO WHATSAPP
 
 function sendWhatsAppOrder() {
-    if (cart.length === 0) {
-        alert("Please add food items first.");
-        return;
-    }
-
-    const phoneNumber = "9779813494881";
-
-    let message = "Hello Sailungswori Hotel and Lodge!\n";
-    message += "I would like to order:\n\n";
-
-    let total = 0;
+    let message = "🍽️ *Sailungswori Hotel and Lodge*\n\n";
+    message += "New Food Order:\n\n";
 
     cart.forEach(item => {
-        const menuItem = menu[item.index];
-        const itemTotal = item.price * item.quantity;
-        total += itemTotal;
-
-        const imageURL = new URL(
-            "images/" + menuItem.image,
-            window.location.href
-        ).href;
-
-        message += `${item.name} x ${item.quantity}\n`;
-        message += `Price: Rs. ${itemTotal}\n`;
-        message += `Photo: ${imageURL}\n\n`;
+        message += item.name + " x " + item.quantity;
+        message += " - Rs. " + (item.price * item.quantity);
+        message += "\n";
     });
 
-    message += `Total Amount: Rs. ${total}`;
-    message += "\nPlease confirm my order.";
+    message += "\nTotal: Rs. " + calculateTotal();
 
-    window.open(
-        "https://wa.me/" + phoneNumber +
-        "?text=" + encodeURIComponent(message),
-        "_blank"
-    );
+    let phoneNumber = "9779813494881";
+
+    let whatsappURL = "https://wa.me/" + phoneNumber +
+        "?text=" + encodeURIComponent(message);
+
+    window.open(whatsappURL, "_blank");
 }
 // SLIDING BANNER
 
