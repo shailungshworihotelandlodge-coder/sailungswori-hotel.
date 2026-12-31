@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sailungswori Hotel and Lodge</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="hero-slider">
+        <div class="slides">
+            <div class="slide active">
+                <img src="images/banner1.jpeg" alt="Hotel food banner">
+                <div class="hero-content">
+                    <h1>Sailungswori Hotel and Lodge</h1>
+                    <p>Fresh Food • Great Taste • Best Service</p>
+                    <a href="#menu" class="hero-btn">Explore Our Menu</a>
+                </div>
+            </div>
+
+            <div class="slide">
+                <img src="images/banner2.jpeg" alt="Delicious food">
+                <div class="hero-content">
+                    <h1>Delicious Food</h1>
+                    <p>Enjoy Every Bite With Us</p>
+                    <a href="#menu" class="hero-btn">Order Now</a>
+                </div>
+            </div>
+
+            <div class="slide">
+                <img src="images/banner3.jpeg" alt="Hotel dining">
+                <div class="hero-content">
+                    <h1>Welcome to Our Hotel</h1>
+                    <p>Your Comfort, Our Priority</p>
+                    <a href="#menu" class="hero-btn">View Menu</a>
+                </div>
+            </div>
+        </div>
+
+        <button class="slider-arrow prev" onclick="changeSlide(-1)">&#10094;</button>
+        <button class="slider-arrow next" onclick="changeSlide(1)">&#10095;</button>
+        <div class="slider-dots" id="sliderDots"></div>
+    </header>
+
+    <main>
+        <section class="menu-section" id="menu">
+            <div class="section-heading">
+                <h2>Our Menu</h2>
+                <p>Choose your favourite food and place your order.</p>
+            </div>
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search food or drinks..."
+                oninput="searchMenu()"
+            >
+
+            <div class="categories">
+                <button class="category-btn active" onclick="filterMenu('All', this)">All Menu</button>
+                <button class="category-btn" onclick="filterMenu('Breakfast', this)">Breakfast</button>
+                <button class="category-btn" onclick="filterMenu('Noodles', this)">Noodles</button>
+                <button class="category-btn" onclick="filterMenu('Pub Snacks', this)">Pub Snacks</button>
+                <button class="category-btn" onclick="filterMenu('Khaja Set', this)">Khaja Set</button>
+                <button class="category-btn" onclick="filterMenu('Rice and Curry', this)">Rice & Curry</button>
+                <button class="category-btn" onclick="filterMenu('Sausage', this)">Sausage</button>
+                <button class="category-btn" onclick="filterMenu('Momo', this)">Momo</button>
+                <button class="category-btn" onclick="filterMenu('Hot Coffee', this)">Hot Coffee</button>
+                <button class="category-btn" onclick="filterMenu('Cold Coffee', this)">Cold Coffee</button>
+                <button class="category-btn" onclick="filterMenu('Other Drinks', this)">Other Drinks</button>
+            </div>
+
+            <div class="menu-container" id="menuContainer"></div>
+        </section>
+
+        <section class="cart-section" id="cart">
+            <h2>Your Order</h2>
+            <div id="cartItems">
+                <p class="empty-cart">Your cart is empty.</p>
+            </div>
+
+            <div class="cart-total">
+                <h3>Total: Rs. <span id="total">0</span></h3>
+            </div>
+
+            <button class="whatsapp-btn" onclick="sendWhatsAppOrder()">
+                Order on WhatsApp
+            </button>
+        </section>
+    </main>
+
+    <footer>
+        <h3>Sailungswori Hotel and Lodge</h3>
+        <p>Thank you for visiting us!</p>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
