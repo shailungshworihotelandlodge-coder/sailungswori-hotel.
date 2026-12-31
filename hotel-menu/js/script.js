@@ -261,24 +261,35 @@ function updateCart() {
 // SEND ORDER TO WHATSAPP
 
 function sendWhatsAppOrder() {
-    let message = "🍽️ *Sailungswori Hotel and Lodge*\n\n";
-    message += "New Food Order:\n\n";
+
+    if (cart.length === 0) {
+        alert("Please add items to your order first.");
+        return;
+    }
+
+    let message = "*Sailungswori Hotel and Lodge*\n\n";
+    message += "*New Food Order:*\n\n";
+
+    let total = 0;
 
     cart.forEach(item => {
-        message += item.name + " x " + item.quantity;
-        message += " - Rs. " + (item.price * item.quantity);
-        message += "\n";
+        let itemTotal = item.price * item.quantity;
+        total += itemTotal;
+
+        message += `${item.name} x ${item.quantity} - Rs. ${itemTotal}\n`;
     });
 
-    message += "\nTotal: Rs. " + calculateTotal();
+    message += "\n*Total: Rs. " + total + "*";
 
-    let phoneNumber = "9779813494881";
+    const phoneNumber = "9779813494881";
 
-    let whatsappURL = "https://wa.me/" + phoneNumber +
+    const whatsappURL =
+        "https://wa.me/" + phoneNumber +
         "?text=" + encodeURIComponent(message);
 
     window.open(whatsappURL, "_blank");
 }
+
 // SLIDING BANNER
 
 let currentSlide = 0;
