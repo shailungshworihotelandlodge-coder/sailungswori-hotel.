@@ -1,4 +1,3 @@
-
 // ======================================
 // SETTINGS
 // ======================================
@@ -104,6 +103,7 @@ const totalElement = document.getElementById("total");
 const mobileCartToggle = document.getElementById("mobileCartToggle");
 
 const foodDialog = document.getElementById("foodDialog");
+const confirmationDialog = document.getElementById("confirmationDialog");
 
 const customerForm = document.getElementById("customerForm");
 const showOnlineFormButton = document.getElementById("showOnlineForm");
@@ -120,6 +120,7 @@ let automaticRoomNumber = "Not specified";
 
 if (roomFromQR && /^10[1-9]$/.test(roomFromQR)) {
     automaticRoomNumber = roomFromQR;
+
     document.getElementById("roomNumber").textContent = roomFromQR;
     document.getElementById("roomNotice").hidden = false;
 }
@@ -156,7 +157,10 @@ function openMobileCart() {
 
 function closeMobileCart() {
     cartSection.classList.remove("mobile-open");
-    mobileCartToggle.textContent = "View Cart";
+
+    mobileCartToggle.textContent =
+        `View Cart (${cart.reduce((sum, item) => sum + item.quantity, 0)})`;
+
     mobileCartToggle.setAttribute("aria-expanded", "false");
 }
 
@@ -328,7 +332,6 @@ function addToCart(index, description) {
 
     displayCart();
 
-    // Automatically open the cart after adding food on mobile.
     if (isMobileScreen()) {
         openMobileCart();
     }
@@ -509,6 +512,60 @@ document.getElementById("cancelOnlineOrder").addEventListener("click", () => {
 });
 
 // ======================================
+// SHOW ORDER CONFIRMATION POPUP
+// ======================================
+
+function showOrderConfirmation(order, customerName) {
+    document.getElementById("confirmationName").textContent = customerName;
+
+    document.getElementById("confirmationRoom").textContent =
+        order.room;
+
+    document.getElementById("confirmationTotal").textContent =
+        order.total;
+
+    const confirmationItems =
+        document.getElementById("confirmationItems");
+
+    confirmationItems.innerHTML = order.items.map(item => `
+        <div class="confirmation-item">
+            <div class="confirmation-item-name">
+                <strong>${escapeHTML(item.name)}</strong>
+                <span> × ${item.quantity}</span>
+
+                ${
+                    item.description
+                        ? `<span class="confirmation-item-request">
+                            Request: ${escapeHTML(item.description)}
+                           </span>`
+                        : ""
+                }
+            </div>
+
+            <span class="confirmation-item-price">
+                Rs. ${item.price * item.quantity}
+            </span>
+        </div>
+    `).join("");
+
+    confirmationDialog.showModal();
+}
+
+// ======================================
+// CLOSE ORDER CONFIRMATION POPUP
+// ======================================
+
+document.getElementById("closeConfirmation").addEventListener("click", () => {
+    confirmationDialog.close();
+});
+
+confirmationDialog.addEventListener("click", event => {
+    if (event.target === confirmationDialog) {
+        confirmationDialog.close();
+    }
+});
+
+// ======================================
 // SUBMIT ORDER TO GOOGLE SHEETS
 // ======================================
 
@@ -543,6 +600,13 @@ submitOnlineOrderButton.addEventListener("click", async () => {
         return;
     }
 
+    // Save a copy before clearing the cart.
+    const orderSnapshot = {
+        room: order.room,
+        items: order.items.map(item => ({ ...item })),
+        total: order.total
+    };
+
     const payload = {
         hotel: "Sailungswori Hotel and Lodge",
         customerName: name,
@@ -565,13 +629,14 @@ submitOnlineOrderButton.addEventListener("click", async () => {
             body: JSON.stringify(payload)
         });
 
-        alert(
-            "Your order request has been sent. Please contact the hotel if you do not receive confirmation."
-        );
+        // Display the confirmation popup.
+        showOrderConfirmation(orderSnapshot, name);
 
+        // Clear the cart after submission.
         cart = [];
         displayCart();
 
+        // Reset customer form.
         document.getElementById("customerName").value = "";
         document.getElementById("customerPhone").value = "";
 
@@ -582,7 +647,11 @@ submitOnlineOrderButton.addEventListener("click", async () => {
 
     } catch (error) {
         console.error("Order submission error:", error);
-        alert("Unable to send your order. Please try again or use WhatsApp.");
+
+        alert(
+            "Unable to send your order. Please try again or use WhatsApp."
+        );
+
     } finally {
         submitOnlineOrderButton.disabled = false;
         submitOnlineOrderButton.textContent = "Submit Order";
@@ -602,6 +671,7 @@ document.getElementById("clearCart").addEventListener("click", () => {
 
         customerForm.hidden = true;
         showOnlineFormButton.hidden = false;
+
         closeMobileCart();
     }
 });
@@ -674,19 +744,17 @@ displayCart();
 showSlide(0);
 startSlider();
 
-// Keep cart layout correct if screen orientation changes.
+// ======================================
+// SCREEN RESIZE
+// ======================================
+
 window.addEventListener("resize", () => {
     if (!isMobileScreen()) {
         cartSection.classList.remove("mobile-open");
-        mobileCartToggle.textContent = `View Cart (${cart.reduce((sum, item) => sum + item.quantity, 0)})`;
+
+        mobileCartToggle.textContent =
+            `View Cart (${cart.reduce((sum, item) => sum + item.quantity, 0)})`;
+
         mobileCartToggle.setAttribute("aria-expanded", "false");
     }
 });
-if (window.innerWidth <= 800) {
-    setTimeout(() => {
-        document.getElementById("cart").scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-    }, 200);
-}
