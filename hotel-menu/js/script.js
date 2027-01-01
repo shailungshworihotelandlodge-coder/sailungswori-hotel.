@@ -1,36 +1,23 @@
+// ======================================
+// SETTINGS
+// ======================================
 
-// =====================================
-// GET ROOM NUMBER FROM QR CODE
-// =====================================
+// Paste your deployed Google Apps Script URL here.
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKJI53AqTh9677Mh-L-esnFSIhADstYtCQt1ZO5s1-FdM-5UQfIOLu6uZAJFdIvzqDtA/exec";
 
-const urlParams = new URLSearchParams(window.location.search);
-const roomParam = urlParams.get("room");
+const WHATSAPP_NUMBER = "9779813494881";
 
-const allowedRooms = ["101", "102", "103", "104", "105", "106", "107", "108", "109"];
-
-const roomNumber = allowedRooms.includes(roomParam) ? roomParam : "";
-
-if (roomNumber) {
-    document.getElementById("roomDisplay").textContent =
-        "Your Order - Room " + roomNumber;
-
-    document.getElementById("roomWelcome").textContent =
-        "Welcome! You are ordering from Room " + roomNumber;
-}
-
-
-// =====================================
-// HOTEL MENU ITEMS
-// =====================================
+// ======================================
+// MENU ITEMS
+// ======================================
 
 const menu = [
-
     // BREAKFAST
     { name: "Milk Tea", price: 100, category: "Breakfast", image: "milk-tea-chiya.jpg" },
     { name: "Black Tea", price: 50, category: "Breakfast", image: "black-tea.jpg" },
     { name: "Hot Lemon", price: 80, category: "Breakfast", image: "hot-lemon.jpg" },
-    { name: "Boiled Egg", price: 50, category: "Breakfast", image: "boiled-egg.jpg" },
-    { name: "Poached Egg", price: 60, category: "Breakfast", image: "poached-egg.jpg" },
+    { name: "Boiled Egg", price: 60, category: "Breakfast", image: "boiled-egg.jpg" },
+    { name: "Poached Egg", price: 100, category: "Breakfast", image: "poached-egg.jpg" },
     { name: "Egg Bread", price: 150, category: "Breakfast", image: "egg-bread.jpg" },
     { name: "Toast Omelette", price: 250, category: "Breakfast", image: "toast-omelette.jpg" },
     { name: "Bread Jam", price: 250, category: "Breakfast", image: "bread-jam.jpg" },
@@ -106,348 +93,553 @@ const menu = [
     { name: "Espresso Bomb", price: 150, category: "Other Drinks", image: "espresso-bomb.jpg" },
     { name: "Hot Chocolate", price: 150, category: "Other Drinks", image: "hot-chocolate.png" },
     { name: "Virgin Mojito", price: 150, category: "Other Drinks", image: "virgin-mojito.png" }
-
 ];
 
-
-// =====================================
-// CART
-// =====================================
+// ======================================
+// VARIABLES
+// ======================================
 
 let cart = [];
+let selectedCategory = "All";
+let selectedFoodIndex = null;
 
+const menuContainer = document.getElementById("menuContainer");
+const categoriesContainer = document.getElementById("categories");
+const searchInput = document.getElementById("searchInput");
 
-// =====================================
+const cartItems = document.getElementById("cartItems");
+const cartCount = document.getElementById("cartCount");
+const totalElement = document.getElementById("total");
+
+const foodDialog = document.getElementById("foodDialog");
+
+const customerForm = document.getElementById("customerForm");
+const showOnlineFormButton = document.getElementById("showOnlineForm");
+const submitOnlineOrderButton = document.getElementById("submitOnlineOrder");
+
+// ======================================
+// AUTOMATIC ROOM NUMBER FROM QR URL
+// ======================================
+
+// Example: https://yourwebsite.com/?room=101
+
+const urlParams = new URLSearchParams(window.location.search);
+const roomFromQR = urlParams.get("room");
+
+let automaticRoomNumber = "Not specified";
+
+if (roomFromQR && /^10[1-9]$/.test(roomFromQR)) {
+    automaticRoomNumber = roomFromQR;
+
+    document.getElementById("roomNumber").textContent = roomFromQR;
+    document.getElementById("roomNotice").hidden = false;
+}
+
+// ======================================
+// SAFE HTML TEXT
+// ======================================
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+// ======================================
+// DISPLAY CATEGORIES
+// ======================================
+
+function displayCategories() {
+    const categoryNames = [
+        "All",
+        ...new Set(menu.map(item => item.category))
+    ];
+
+    categoriesContainer.innerHTML = categoryNames.map(category => `
+        <button
+            class="category-btn ${category === selectedCategory ? "active" : ""}"
+            data-category="${escapeHTML(category)}"
+        >
+            ${escapeHTML(category)}
+        </button>
+    `).join("");
+
+    categoriesContainer.querySelectorAll(".category-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            selectedCategory = button.dataset.category;
+            displayCategories();
+            displayMenu();
+        });
+    });
+}
+
+// ======================================
 // DISPLAY MENU
-// =====================================
+// ======================================
 
-function displayMenu(items = menu) {
+function displayMenu() {
+    const searchText = searchInput.value.toLowerCase().trim();
 
-    const container = document.getElementById("menuContainer");
+    const filteredMenu = menu
+        .map((item, index) => ({ ...item, originalIndex: index }))
+        .filter(item => {
+            const matchesCategory =
+                selectedCategory === "All" ||
+                item.category === selectedCategory;
 
-    if (items.length === 0) {
-        container.innerHTML = '<p class="no-results">No menu items found.</p>';
-        return;
-    }
+            const matchesSearch =
+                item.name.toLowerCase().includes(searchText) ||
+                item.category.toLowerCase().includes(searchText);
 
-    container.innerHTML = items.map(item => {
-
-        const index = menu.indexOf(item);
-
-        return `
-            <div class="item">
-
-                <img
-                    src="images/${item.image}"
-                    alt="${item.name}"
-                    class="food-image"
-                    onerror="this.onerror=null; this.src='images/no-image.jpeg';"
-                >
-
-                <h3>${item.name}</h3>
-                <p class="category-name">${item.category}</p>
-                <p class="price">Rs. ${item.price}</p>
-
-                <button onclick="addToCart(${index})">
-                    + Add to Order
-                </button>
-
-            </div>
-        `;
-
-    }).join("");
-}
-
-
-// =====================================
-// FILTER MENU
-// =====================================
-
-function filterMenu(category, button) {
-
-    document.querySelectorAll(".category-btn").forEach(btn => {
-        btn.classList.remove("active");
-    });
-
-    button.classList.add("active");
-
-    document.getElementById("searchInput").value = "";
-
-    if (category === "All") {
-        displayMenu(menu);
-    } else {
-        const filtered = menu.filter(item => item.category === category);
-        displayMenu(filtered);
-    }
-}
-
-
-// =====================================
-// SEARCH MENU
-// =====================================
-
-function searchMenu() {
-
-    const searchValue = document
-        .getElementById("searchInput")
-        .value
-        .toLowerCase()
-        .trim();
-
-    document.querySelectorAll(".category-btn").forEach(btn => {
-        btn.classList.remove("active");
-    });
-
-    const filtered = menu.filter(item =>
-        item.name.toLowerCase().includes(searchValue) ||
-        item.category.toLowerCase().includes(searchValue)
-    );
-
-    displayMenu(filtered);
-}
-
-
-// =====================================
-// ADD TO CART
-// =====================================
-
-function addToCart(index) {
-
-    const selectedItem = menu[index];
-
-    const existingItem = cart.find(item => item.index === index);
-
-    if (existingItem) {
-
-        existingItem.quantity++;
-
-    } else {
-
-        cart.push({
-            index: index,
-            name: selectedItem.name,
-            price: selectedItem.price,
-            quantity: 1
+            return matchesCategory && matchesSearch;
         });
 
-    }
-
-    updateCart();
-
-    document.getElementById("cart").scrollIntoView({
-        behavior: "smooth",
-        block: "nearest"
-    });
-}
-
-
-// =====================================
-// CHANGE QUANTITY
-// =====================================
-
-function changeQuantity(index, amount) {
-
-    const item = cart.find(item => item.index === index);
-
-    if (!item) return;
-
-    item.quantity += amount;
-
-    if (item.quantity <= 0) {
-        cart = cart.filter(item => item.index !== index);
-    }
-
-    updateCart();
-}
-
-
-// =====================================
-// REMOVE ITEM
-// =====================================
-
-function removeFromCart(index) {
-
-    cart = cart.filter(item => item.index !== index);
-
-    updateCart();
-}
-
-
-// =====================================
-// UPDATE CART
-// =====================================
-
-function updateCart() {
-
-    const cartItems = document.getElementById("cartItems");
-    const totalElement = document.getElementById("total");
-
-    if (cart.length === 0) {
-
-        cartItems.innerHTML = '<p class="empty-cart">Your cart is empty.</p>';
-
-        totalElement.textContent = "0";
-
+    if (filteredMenu.length === 0) {
+        menuContainer.innerHTML =
+            `<p class="no-results">No food or drinks found.</p>`;
         return;
     }
 
-    let total = 0;
+    menuContainer.innerHTML = filteredMenu.map(item => `
+        <article class="menu-card">
+            <img
+                src="images/${encodeURIComponent(item.image)}"
+                alt="${escapeHTML(item.name)}"
+                data-food-index="${item.originalIndex}"
+                loading="lazy"
+            >
 
-    cartItems.innerHTML = cart.map(item => {
+            <div class="menu-card-content">
+                <h3>${escapeHTML(item.name)}</h3>
+                <p class="price">Rs. ${item.price}</p>
 
-        const itemTotal = item.price * item.quantity;
+                <button
+                    class="add-button"
+                    data-add-index="${item.originalIndex}"
+                >
+                    Add to Cart
+                </button>
+            </div>
+        </article>
+    `).join("");
 
-        total += itemTotal;
+    menuContainer.querySelectorAll("[data-food-index]").forEach(image => {
+        image.addEventListener("click", () => {
+            openFoodPopup(Number(image.dataset.foodIndex));
+        });
+    });
 
-        return `
+    menuContainer.querySelectorAll("[data-add-index]").forEach(button => {
+        button.addEventListener("click", () => {
+            addToCart(Number(button.dataset.addIndex), "");
+        });
+    });
+}
+
+searchInput.addEventListener("input", displayMenu);
+
+// ======================================
+// FOOD PHOTO POPUP
+// ======================================
+
+function openFoodPopup(index) {
+    selectedFoodIndex = index;
+
+    const item = menu[index];
+
+    document.getElementById("foodPhoto").src =
+        `images/${encodeURIComponent(item.image)}`;
+
+    document.getElementById("foodPhoto").alt = item.name;
+    document.getElementById("foodTitle").textContent = item.name;
+    document.getElementById("foodCategory").textContent = item.category;
+    document.getElementById("foodPrice").textContent = item.price;
+    document.getElementById("foodDescription").value = "";
+
+    foodDialog.showModal();
+}
+
+document.getElementById("closeDialog").addEventListener("click", () => {
+    foodDialog.close();
+});
+
+foodDialog.addEventListener("click", event => {
+    if (event.target === foodDialog) {
+        foodDialog.close();
+    }
+});
+
+document.getElementById("popupAdd").addEventListener("click", () => {
+    if (selectedFoodIndex === null) return;
+
+    const description =
+        document.getElementById("foodDescription").value.trim();
+
+    addToCart(selectedFoodIndex, description);
+    foodDialog.close();
+});
+
+// ======================================
+// ADD TO CART
+// ======================================
+
+function addToCart(index, description) {
+    const item = menu[index];
+
+    const existingItem = cart.find(cartItem =>
+        cartItem.index === index &&
+        cartItem.description === description
+    );
+
+    if (existingItem) {
+        existingItem.quantity++;
+    } else {
+        cart.push({
+            index,
+            name: item.name,
+            price: item.price,
+            description,
+            quantity: 1
+        });
+    }
+
+    displayCart();
+}
+
+// ======================================
+// DISPLAY CART
+// ======================================
+
+function displayCart() {
+    if (cart.length === 0) {
+        cartItems.innerHTML =
+            `<p class="empty-cart">Your cart is empty.</p>`;
+    } else {
+        cartItems.innerHTML = cart.map((item, index) => `
             <div class="cart-item">
+                <div class="cart-item-top">
+                    <span class="cart-item-name">
+                        ${escapeHTML(item.name)}
+                    </span>
 
-                <div>
-                    <span class="cart-item-name">${item.name}</span>
-                    <br>
-                    <small>Rs. ${item.price} × ${item.quantity} = Rs. ${itemTotal}</small>
+                    <span class="cart-item-price">
+                        Rs. ${item.price * item.quantity}
+                    </span>
                 </div>
 
-                <div class="cart-controls">
+                ${
+                    item.description
+                        ? `<p class="cart-description">
+                            Request: ${escapeHTML(item.description)}
+                           </p>`
+                        : ""
+                }
 
-                    <button onclick="changeQuantity(${item.index}, -1)">−</button>
+                <div class="quantity-row">
+                    <button data-decrease="${index}" aria-label="Decrease quantity">−</button>
 
                     <span>${item.quantity}</span>
 
-                    <button onclick="changeQuantity(${item.index}, 1)">+</button>
+                    <button data-increase="${index}" aria-label="Increase quantity">+</button>
 
-                    <button class="remove-btn" onclick="removeFromCart(${item.index})">×</button>
-
+                    <button class="remove-item" data-remove="${index}">
+                        Remove
+                    </button>
                 </div>
-
             </div>
-        `;
+        `).join("");
+    }
 
-    }).join("");
+    const totalQuantity = cart.reduce(
+        (sum, item) => sum + item.quantity, 0
+    );
 
-    totalElement.textContent = total;
+    const totalPrice = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity, 0
+    );
+
+    cartCount.textContent =
+        `${totalQuantity} ${totalQuantity === 1 ? "item" : "items"}`;
+
+    totalElement.textContent = totalPrice;
+
+    cartItems.querySelectorAll("[data-increase]").forEach(button => {
+        button.addEventListener("click", () => {
+            cart[Number(button.dataset.increase)].quantity++;
+            displayCart();
+        });
+    });
+
+    cartItems.querySelectorAll("[data-decrease]").forEach(button => {
+        button.addEventListener("click", () => {
+            const index = Number(button.dataset.decrease);
+            cart[index].quantity--;
+
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+
+            displayCart();
+        });
+    });
+
+    cartItems.querySelectorAll("[data-remove]").forEach(button => {
+        button.addEventListener("click", () => {
+            cart.splice(Number(button.dataset.remove), 1);
+            displayCart();
+        });
+    });
 }
 
+// ======================================
+// GET ORDER DETAILS
+// ======================================
 
-// =====================================
-// SEND ORDER TO WHATSAPP
-// =====================================
-
-function sendWhatsAppOrder() {
-
+function getOrderItems() {
     if (cart.length === 0) {
+        alert("Please add food items to your cart first.");
+        return null;
+    }
 
-        alert("Please add items to your order first.");
+    const total = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity, 0
+    );
 
+    return {
+        room: automaticRoomNumber,
+        items: cart.map(item => ({
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity,
+            description: item.description
+        })),
+        total
+    };
+}
+
+// ======================================
+// WHATSAPP ORDER
+// No name or phone number required
+// ======================================
+
+document.getElementById("whatsapp").addEventListener("click", () => {
+    const order = getOrderItems();
+
+    if (!order) return;
+
+    let message = "🍽️ *Sailungswori Hotel and Lodge*\n\n";
+    message += "*New Food Order*\n\n";
+    message += `Room: ${order.room}\n`;
+    message += "\n*Order Details:*\n";
+
+    order.items.forEach(item => {
+        message += `\n${item.name} x ${item.quantity}`;
+        message += ` - Rs. ${item.price * item.quantity}\n`;
+
+        if (item.description) {
+            message += `Request: ${item.description}\n`;
+        }
+    });
+
+    message += `\n*Total: Rs. ${order.total}*`;
+
+    const whatsappURL =
+        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+    window.open(whatsappURL, "_blank");
+});
+
+// ======================================
+// SHOW NON-WHATSAPP CUSTOMER FORM
+// ======================================
+
+showOnlineFormButton.addEventListener("click", () => {
+    const order = getOrderItems();
+
+    if (!order) return;
+
+    customerForm.hidden = false;
+    showOnlineFormButton.hidden = true;
+
+    document.getElementById("customerName").focus();
+});
+
+// ======================================
+// CANCEL NON-WHATSAPP ORDER
+// ======================================
+
+document.getElementById("cancelOnlineOrder").addEventListener("click", () => {
+    customerForm.hidden = true;
+    showOnlineFormButton.hidden = false;
+
+    document.getElementById("customerName").value = "";
+    document.getElementById("customerPhone").value = "";
+});
+
+// ======================================
+// SUBMIT ORDER TO GOOGLE SHEETS
+// ======================================
+
+submitOnlineOrderButton.addEventListener("click", async () => {
+    const order = getOrderItems();
+
+    if (!order) return;
+
+    const name = document.getElementById("customerName").value.trim();
+    const phone = document.getElementById("customerPhone").value.trim();
+
+    if (!name) {
+        alert("Please enter your name.");
+        document.getElementById("customerName").focus();
         return;
     }
 
-    let message = "*Sailungswori Hotel and Lodge*\n\n";
+    if (!phone) {
+        alert("Please enter your phone number.");
+        document.getElementById("customerPhone").focus();
+        return;
+    }
 
-    message += "*Room Number: " + (roomNumber || "Not specified") + "*\n\n";
+    if (!/^[0-9+\-\s()]{7,20}$/.test(phone)) {
+        alert("Please enter a valid phone number.");
+        document.getElementById("customerPhone").focus();
+        return;
+    }
 
-    message += "*New Food Order:*\n\n";
+    if (
+        !GOOGLE_SCRIPT_URL ||
+        GOOGLE_SCRIPT_URL === "PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE"
+    ) {
+        alert("Google Sheets is not connected yet. Please add your Apps Script URL in script.js.");
+        return;
+    }
 
-    let total = 0;
+    const payload = {
+        hotel: "Sailungswori Hotel and Lodge",
+        customerName: name,
+        phone: phone,
+        room: order.room,
+        items: order.items,
+        total: order.total
+    };
 
-    cart.forEach(item => {
+    submitOnlineOrderButton.disabled = true;
+    submitOnlineOrderButton.textContent = "Submitting...";
 
-        const itemTotal = item.price * item.quantity;
+    try {
+        // no-cors sends the request to Apps Script.
+        // The browser cannot read the response in no-cors mode.
+        await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(payload)
+        });
 
-        total += itemTotal;
+        alert(
+            "Your order request has been sent. Please contact the hotel if you do not receive confirmation."
+        );
 
-        message += `${item.name} x ${item.quantity} - Rs. ${itemTotal}\n`;
+        cart = [];
+        displayCart();
 
-    });
+        document.getElementById("customerName").value = "";
+        document.getElementById("customerPhone").value = "";
 
-    message += "\n*Total: Rs. " + total + "*";
+        customerForm.hidden = true;
+        showOnlineFormButton.hidden = false;
 
-    const phoneNumber = "9779813494881";
+    } catch (error) {
+        console.error("Order submission error:", error);
+        alert("Unable to send your order. Please try again or use WhatsApp.");
+    } finally {
+        submitOnlineOrderButton.disabled = false;
+        submitOnlineOrderButton.textContent = "Submit Order";
+    }
+});
 
-    const whatsappURL =
-        "https://wa.me/" + phoneNumber +
-        "?text=" + encodeURIComponent(message);
+// ======================================
+// CLEAR CART
+// ======================================
 
-    window.open(whatsappURL, "_blank");
-}
+document.getElementById("clearCart").addEventListener("click", () => {
+    if (cart.length === 0) return;
 
+    if (confirm("Are you sure you want to clear your cart?")) {
+        cart = [];
+        displayCart();
 
-// =====================================
-// SLIDING BANNER
-// =====================================
+        customerForm.hidden = true;
+        showOnlineFormButton.hidden = false;
+    }
+});
 
-let currentSlide = 0;
+// ======================================
+// BANNER SLIDER
+// ======================================
 
 const slides = document.querySelectorAll(".slide");
+const dotsContainer = document.getElementById("dots");
 
-const dotsContainer = document.getElementById("sliderDots");
+let currentSlide = 0;
+let slideTimer;
 
+slides.forEach((slide, index) => {
+    const dot = document.createElement("button");
+
+    dot.className = "banner-dot";
+    dot.setAttribute("aria-label", `Go to banner ${index + 1}`);
+
+    dot.addEventListener("click", () => {
+        showSlide(index);
+        startSlider();
+    });
+
+    dotsContainer.appendChild(dot);
+});
+
+const dots = dotsContainer.querySelectorAll(".banner-dot");
 
 function showSlide(index) {
-
-    if (slides.length === 0) return;
+    slides[currentSlide].classList.remove("active");
+    dots[currentSlide].classList.remove("active");
 
     currentSlide = (index + slides.length) % slides.length;
 
-    slides.forEach((slide, i) => {
-
-        slide.classList.toggle("active", i === currentSlide);
-
-    });
-
-    document.querySelectorAll(".dot").forEach((dot, i) => {
-
-        dot.classList.toggle("active", i === currentSlide);
-
-    });
+    slides[currentSlide].classList.add("active");
+    dots[currentSlide].classList.add("active");
 }
 
+function startSlider() {
+    clearInterval(slideTimer);
 
-function changeSlide(direction) {
-
-    showSlide(currentSlide + direction);
-
+    slideTimer = setInterval(() => {
+        showSlide(currentSlide + 1);
+    }, 4000);
 }
 
+document.getElementById("prevBtn").addEventListener("click", () => {
+    showSlide(currentSlide - 1);
+    startSlider();
+});
 
-function createDots() {
+document.getElementById("nextBtn").addEventListener("click", () => {
+    showSlide(currentSlide + 1);
+    startSlider();
+});
 
-    dotsContainer.innerHTML = "";
+// ======================================
+// START WEBSITE
+// ======================================
 
-    slides.forEach((slide, index) => {
-
-        const dot = document.createElement("button");
-
-        dot.className = "dot";
-
-        dot.setAttribute("aria-label", "Go to slide " + (index + 1));
-
-        dot.addEventListener("click", () => {
-
-            showSlide(index);
-
-        });
-
-        dotsContainer.appendChild(dot);
-
-    });
-
-    showSlide(0);
-}
-
-
-createDots();
-
-
-setInterval(() => {
-
-    changeSlide(1);
-
-}, 4000);
-
-
-// =====================================
-// INITIAL DISPLAY
-// =====================================
-
+displayCategories();
 displayMenu();
+displayCart();
+showSlide(0);
+startSlider();
