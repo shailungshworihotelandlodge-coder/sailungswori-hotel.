@@ -1,112 +1,167 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sailungswori Hotel and Lodge</title>
+    <title>Sailungswori Hotel and Lodge - Food Menu</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <header class="hero-slider">
-        <div class="slides">
+<header class="site-header">
+    <h1>Sailungswori Hotel and Lodge</h1>
+    <p>Food &amp; Drinks Menu</p>
+</header>
 
-            <div class="slide active">
-                <img src="images/banner1.jpeg" alt="Hotel food banner">
-                <div class="hero-content">
-                    <h1>Sailungswori Hotel and Lodge</h1>
-                    <p>Fresh Food • Great Taste • Best Service</p>
-                    <a href="#menu" class="hero-btn">Explore Our Menu</a>
-                </div>
+<section class="banner">
+    <div class="slides">
+        <div class="slide active">
+            <img src="images/banner.jpeg" alt="Sailungswori Hotel">
+            <div class="banner-caption">
+                <span>WELCOME</span>
+                <h2>Good Food, Good Moments</h2>
+                <p>Enjoy delicious food at Sailungswori Hotel and Lodge.</p>
             </div>
-
-            <div class="slide">
-                <img src="images/banner2.jpeg" alt="Delicious food">
-                <div class="hero-content">
-                    <h1>Delicious Food</h1>
-                    <p>Enjoy Every Bite With Us</p>
-                    <a href="#menu" class="hero-btn">Order Now</a>
-                </div>
-            </div>
-
-            <div class="slide">
-                <img src="images/banner3.jpeg" alt="Hotel dining">
-                <div class="hero-content">
-                    <h1>Welcome to Our Hotel</h1>
-                    <p>Your Comfort, Our Priority</p>
-                    <a href="#menu" class="hero-btn">View Menu</a>
-                </div>
-            </div>
-
         </div>
 
-        <button class="slider-arrow prev" onclick="changeSlide(-1)">&#10094;</button>
-        <button class="slider-arrow next" onclick="changeSlide(1)">&#10095;</button>
-        <div class="slider-dots" id="sliderDots"></div>
-    </header>
-
-    <main>
-
-        <section class="menu-section" id="menu">
-
-            <div class="section-heading">
-                <h2>Our Menu</h2>
-                <p>Choose your favourite food and place your order.</p>
-                <p id="roomWelcome" style="font-weight:bold;"></p>
+        <div class="slide">
+            <img src="images/winter-special.jpeg" alt="Winter Special">
+            <div class="banner-caption">
+                <span>SEASONAL FAVOURITES</span>
+                <h2>Winter Special</h2>
+                <p>Warm flavours. Cozy moments. Good times.</p>
             </div>
+        </div>
 
+        <div class="slide">
+            <img src="images/new-item.jpeg" alt="New Menu Items">
+            <div class="banner-caption">
+                <span>FRESHLY ADDED</span>
+                <h2>New on the Menu</h2>
+                <p>Discover something delicious!</p>
+            </div>
+        </div>
+    </div>
+
+    <button class="banner-arrow prev" id="prevBtn" aria-label="Previous banner">&#10094;</button>
+    <button class="banner-arrow next" id="nextBtn" aria-label="Next banner">&#10095;</button>
+    <div class="banner-dots" id="dots"></div>
+</section>
+
+<main class="page-container">
+
+    <section class="menu-section">
+
+        <div class="room-notice" id="roomNotice" hidden>
+            Ordering for Room <strong id="roomNumber"></strong>
+        </div>
+
+        <div class="section-heading">
+            <span>OUR MENU</span>
+            <h2>Explore Our Food</h2>
+            <p>Freshly prepared and served with care.</p>
+        </div>
+
+        <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search food or drinks..."
+            aria-label="Search menu"
+        >
+
+        <div class="categories" id="categories"></div>
+        <div class="menu-grid" id="menuContainer"></div>
+    </section>
+
+    <aside class="cart-section" id="cart">
+
+        <div class="cart-heading">
+            <h2>Your Cart</h2>
+            <span id="cartCount">0 items</span>
+        </div>
+
+        <div id="cartItems" class="cart-items">
+            <p class="empty-cart">Your cart is empty.</p>
+        </div>
+
+        <div class="cart-total">
+            <span>Total</span>
+            <strong>Rs. <span id="total">0</span></strong>
+        </div>
+
+        <!-- WhatsApp order: no name or phone fields -->
+        <button class="order-button whatsapp-order" id="whatsapp">
+            Order Through WhatsApp
+        </button>
+
+        <!-- Non-WhatsApp order -->
+        <button class="order-button sheet-order" id="showOnlineForm">
+            Order Without WhatsApp
+        </button>
+
+        <!-- Only shown when customer chooses non-WhatsApp ordering -->
+        <div class="customer-form" id="customerForm" hidden>
+            <h3>Customer Details</h3>
+
+            <label for="customerName">Your Name</label>
             <input
                 type="text"
-                id="searchInput"
-                placeholder="Search food or drinks..."
-                oninput="searchMenu()"
+                id="customerName"
+                placeholder="Enter your name"
+                autocomplete="name"
             >
 
-            <div class="categories">
-                <button class="category-btn active" onclick="filterMenu('All', this)">All Menu</button>
-                <button class="category-btn" onclick="filterMenu('Breakfast', this)">Breakfast</button>
-                <button class="category-btn" onclick="filterMenu('Noodles', this)">Noodles</button>
-                <button class="category-btn" onclick="filterMenu('Pub Snacks', this)">Pub Snacks</button>
-                <button class="category-btn" onclick="filterMenu('Khaja Set', this)">Khaja Set</button>
-                <button class="category-btn" onclick="filterMenu('Rice and Curry', this)">Rice & Curry</button>
-                <button class="category-btn" onclick="filterMenu('Sausage', this)">Sausage</button>
-                <button class="category-btn" onclick="filterMenu('Momo', this)">Momo</button>
-                <button class="category-btn" onclick="filterMenu('Hot Coffee', this)">Hot Coffee</button>
-                <button class="category-btn" onclick="filterMenu('Cold Coffee', this)">Cold Coffee</button>
-                <button class="category-btn" onclick="filterMenu('Other Drinks', this)">Other Drinks</button>
-            </div>
+            <label for="customerPhone">Phone Number</label>
+            <input
+                type="tel"
+                id="customerPhone"
+                placeholder="Enter your phone number"
+                autocomplete="tel"
+            >
 
-            <div class="menu-container" id="menuContainer"></div>
-
-        </section>
-
-        <section class="cart-section" id="cart">
-
-            <h2 id="roomDisplay">Your Order</h2>
-
-            <div id="cartItems">
-                <p class="empty-cart">Your cart is empty.</p>
-            </div>
-
-            <div class="cart-total">
-                <h3>Total: Rs. <span id="total">0</span></h3>
-            </div>
-
-            <button class="whatsapp-btn" onclick="sendWhatsAppOrder()">
-                Order on WhatsApp
+            <button class="order-button sheet-order" id="submitOnlineOrder">
+                Submit Order
             </button>
 
-        </section>
+            <button class="cancel-button" id="cancelOnlineOrder">
+                Cancel
+            </button>
+        </div>
 
-    </main>
+        <button class="clear-button" id="clearCart">Clear Cart</button>
 
-    <footer>
-        <h3>Sailungswori Hotel and Lodge</h3>
-        <p>Thank you for visiting us!</p>
-    </footer>
+        <p class="cart-note">
+            Your order will be sent to the hotel for confirmation.
+        </p>
+    </aside>
 
-    <script src="js/script.js"></script>
+</main>
 
+<!-- Food photo popup -->
+<dialog id="foodDialog" class="food-dialog">
+    <button class="dialog-close" id="closeDialog" aria-label="Close">&times;</button>
+
+    <img id="foodPhoto" src="" alt="Selected food">
+
+    <div class="dialog-content">
+        <h2 id="foodTitle"></h2>
+        <p id="foodCategory"></p>
+        <h3>Rs. <span id="foodPrice"></span></h3>
+
+        <label for="foodDescription">Description / Special Request</label>
+        <textarea
+            id="foodDescription"
+            rows="4"
+            placeholder="Write your special request here..."
+        ></textarea>
+
+        <button class="order-button sheet-order" id="popupAdd">
+            Add to Cart
+        </button>
+    </div>
+</dialog>
+
+<script src="js/script.js"></script>
 </body>
 </html>
