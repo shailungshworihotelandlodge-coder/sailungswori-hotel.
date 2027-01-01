@@ -1,8 +1,8 @@
+
 // ======================================
 // SETTINGS
 // ======================================
 
-// Paste your deployed Google Apps Script URL here.
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyKJI53AqTh9677Mh-L-esnFSIhADstYtCQt1ZO5s1-FdM-5UQfIOLu6uZAJFdIvzqDtA/exec";
 
 const WHATSAPP_NUMBER = "9779813494881";
@@ -12,7 +12,6 @@ const WHATSAPP_NUMBER = "9779813494881";
 // ======================================
 
 const menu = [
-    // BREAKFAST
     { name: "Milk Tea", price: 100, category: "Breakfast", image: "milk-tea-chiya.jpg" },
     { name: "Black Tea", price: 50, category: "Breakfast", image: "black-tea.jpg" },
     { name: "Hot Lemon", price: 80, category: "Breakfast", image: "hot-lemon.jpg" },
@@ -23,7 +22,6 @@ const menu = [
     { name: "Bread Jam", price: 250, category: "Breakfast", image: "bread-jam.jpg" },
     { name: "Masala Omelette", price: 100, category: "Breakfast", image: "masala-omelette.jpg" },
 
-    // NOODLES
     { name: "Egg Chauchau", price: 150, category: "Noodles", image: "egg-chauchau.jpg" },
     { name: "Buff Chowmein", price: 200, category: "Noodles", image: "buff-chowmein.jpg" },
     { name: "Chicken Chowmein", price: 200, category: "Noodles", image: "chicken-chowmein.jpg" },
@@ -33,7 +31,6 @@ const menu = [
     { name: "Veg Thukpa", price: 150, category: "Noodles", image: "veg-thukpa.jpg" },
     { name: "Chicken Thukpa", price: 250, category: "Noodles", image: "chicken-thukpa.jpg" },
 
-    // PUB SNACKS
     { name: "French Fries", price: 150, category: "Pub Snacks", image: "french-fries.jpg" },
     { name: "Bhatmas Sadheko", price: 150, category: "Pub Snacks", image: "bhatmas-sadheko.jpg" },
     { name: "Chicken Roast", price: 350, category: "Pub Snacks", image: "chicken-roast.jpg" },
@@ -46,12 +43,10 @@ const menu = [
     { name: "Chicken Curry", price: 350, category: "Pub Snacks", image: "chicken-curry.jpg" },
     { name: "Curry Chiura", price: 350, category: "Pub Snacks", image: "curry-chiura.jpg" },
 
-    // KHAJA SET
     { name: "Buff Khaja Set", price: 450, category: "Khaja Set", image: "buff-khaja-set.jpg" },
     { name: "Chicken Khaja Set", price: 450, category: "Khaja Set", image: "chicken-khaja-set.jpg" },
     { name: "Veg Khaja Set", price: 300, category: "Khaja Set", image: "veg-khaja-set.jpg" },
 
-    // RICE AND CURRY
     { name: "Chicken Khana", price: 350, category: "Rice and Curry", image: "chicken-khana.jpg" },
     { name: "Buff Khana", price: 350, category: "Rice and Curry", image: "buff-khana.jpg" },
     { name: "Veg Khana", price: 250, category: "Rice and Curry", image: "veg-khana.jpg" },
@@ -60,23 +55,19 @@ const menu = [
     { name: "Buff Fry Rice", price: 350, category: "Rice and Curry", image: "buff-fried-rice.jpg" },
     { name: "Mix Fry Rice", price: 400, category: "Rice and Curry", image: "mix-fried-rice.jpg" },
 
-    // SAUSAGE
     { name: "Buff Sausage", price: 50, category: "Sausage", image: "buff-sausage.jpg" },
     { name: "Chicken Sausage", price: 50, category: "Sausage", image: "chicken-sausage.jpg" },
 
-    // MOMO
     { name: "Buff Momo", price: 200, category: "Momo", image: "buff-momo.jpg" },
     { name: "Chicken Momo", price: 200, category: "Momo", image: "chicken-momo.jpg" },
     { name: "C. Momo", price: 300, category: "Momo", image: "c-momo.jpg" },
     { name: "Chilly Momo", price: 300, category: "Momo", image: "chilly-momo.jpg" },
     { name: "Kothey Momo", price: 200, category: "Momo", image: "kothey-momo.png" },
 
-    // HOT COFFEE
     { name: "Americano", price: 100, category: "Hot Coffee", image: "americano.jpg" },
     { name: "Latte", price: 150, category: "Hot Coffee", image: "latte.jpg" },
     { name: "Cappuccino", price: 150, category: "Hot Coffee", image: "cappuccino.jpg" },
 
-    // COLD COFFEE
     { name: "Iced Americano", price: 110, category: "Cold Coffee", image: "iced-americano.jpg" },
     { name: "Iced Latte", price: 160, category: "Cold Coffee", image: "iced-latte.jpg" },
     { name: "Iced Cappuccino", price: 160, category: "Cold Coffee", image: "iced-cappuccino.jpg" },
@@ -84,7 +75,6 @@ const menu = [
     { name: "Iced Mocha", price: 180, category: "Cold Coffee", image: "iced-mocha.jpg" },
     { name: "Iced Honey Latte", price: 180, category: "Cold Coffee", image: "iced-honey-latte.png" },
 
-    // OTHER DRINKS
     { name: "Oreo Frappe", price: 220, category: "Other Drinks", image: "oreo-frappe.jpg" },
     { name: "Banana Milkshake", price: 180, category: "Other Drinks", image: "banana-milkshake.jpg" },
     { name: "Chocolate Milkshake", price: 180, category: "Other Drinks", image: "chocolate-milkshake.jpg" },
@@ -107,9 +97,11 @@ const menuContainer = document.getElementById("menuContainer");
 const categoriesContainer = document.getElementById("categories");
 const searchInput = document.getElementById("searchInput");
 
+const cartSection = document.getElementById("cart");
 const cartItems = document.getElementById("cartItems");
 const cartCount = document.getElementById("cartCount");
 const totalElement = document.getElementById("total");
+const mobileCartToggle = document.getElementById("mobileCartToggle");
 
 const foodDialog = document.getElementById("foodDialog");
 
@@ -121,8 +113,6 @@ const submitOnlineOrderButton = document.getElementById("submitOnlineOrder");
 // AUTOMATIC ROOM NUMBER FROM QR URL
 // ======================================
 
-// Example: https://yourwebsite.com/?room=101
-
 const urlParams = new URLSearchParams(window.location.search);
 const roomFromQR = urlParams.get("room");
 
@@ -130,7 +120,6 @@ let automaticRoomNumber = "Not specified";
 
 if (roomFromQR && /^10[1-9]$/.test(roomFromQR)) {
     automaticRoomNumber = roomFromQR;
-
     document.getElementById("roomNumber").textContent = roomFromQR;
     document.getElementById("roomNotice").hidden = false;
 }
@@ -148,6 +137,36 @@ function escapeHTML(value) {
         "'": "&#039;"
     })[character]);
 }
+
+// ======================================
+// MOBILE CART OPEN / CLOSE
+// ======================================
+
+function isMobileScreen() {
+    return window.matchMedia("(max-width: 800px)").matches;
+}
+
+function openMobileCart() {
+    if (!isMobileScreen()) return;
+
+    cartSection.classList.add("mobile-open");
+    mobileCartToggle.textContent = "Close Cart";
+    mobileCartToggle.setAttribute("aria-expanded", "true");
+}
+
+function closeMobileCart() {
+    cartSection.classList.remove("mobile-open");
+    mobileCartToggle.textContent = "View Cart";
+    mobileCartToggle.setAttribute("aria-expanded", "false");
+}
+
+mobileCartToggle.addEventListener("click", () => {
+    if (cartSection.classList.contains("mobile-open")) {
+        closeMobileCart();
+    } else {
+        openMobileCart();
+    }
+});
 
 // ======================================
 // DISPLAY CATEGORIES
@@ -308,6 +327,11 @@ function addToCart(index, description) {
     }
 
     displayCart();
+
+    // Automatically open the cart after adding food on mobile.
+    if (isMobileScreen()) {
+        openMobileCart();
+    }
 }
 
 // ======================================
@@ -367,6 +391,11 @@ function displayCart() {
 
     totalElement.textContent = totalPrice;
 
+    mobileCartToggle.textContent =
+        cartSection.classList.contains("mobile-open")
+            ? "Close Cart"
+            : `View Cart (${totalQuantity})`;
+
     cartItems.querySelectorAll("[data-increase]").forEach(button => {
         button.addEventListener("click", () => {
             cart[Number(button.dataset.increase)].quantity++;
@@ -423,7 +452,6 @@ function getOrderItems() {
 
 // ======================================
 // WHATSAPP ORDER
-// No name or phone number required
 // ======================================
 
 document.getElementById("whatsapp").addEventListener("click", () => {
@@ -510,11 +538,8 @@ submitOnlineOrderButton.addEventListener("click", async () => {
         return;
     }
 
-    if (
-        !GOOGLE_SCRIPT_URL ||
-        GOOGLE_SCRIPT_URL === "PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE"
-    ) {
-        alert("Google Sheets is not connected yet. Please add your Apps Script URL in script.js.");
+    if (!GOOGLE_SCRIPT_URL) {
+        alert("Google Sheets is not connected yet.");
         return;
     }
 
@@ -531,8 +556,6 @@ submitOnlineOrderButton.addEventListener("click", async () => {
     submitOnlineOrderButton.textContent = "Submitting...";
 
     try {
-        // no-cors sends the request to Apps Script.
-        // The browser cannot read the response in no-cors mode.
         await fetch(GOOGLE_SCRIPT_URL, {
             method: "POST",
             mode: "no-cors",
@@ -554,6 +577,8 @@ submitOnlineOrderButton.addEventListener("click", async () => {
 
         customerForm.hidden = true;
         showOnlineFormButton.hidden = false;
+
+        closeMobileCart();
 
     } catch (error) {
         console.error("Order submission error:", error);
@@ -577,6 +602,7 @@ document.getElementById("clearCart").addEventListener("click", () => {
 
         customerForm.hidden = true;
         showOnlineFormButton.hidden = false;
+        closeMobileCart();
     }
 });
 
@@ -607,6 +633,8 @@ slides.forEach((slide, index) => {
 const dots = dotsContainer.querySelectorAll(".banner-dot");
 
 function showSlide(index) {
+    if (!slides.length) return;
+
     slides[currentSlide].classList.remove("active");
     dots[currentSlide].classList.remove("active");
 
@@ -619,9 +647,11 @@ function showSlide(index) {
 function startSlider() {
     clearInterval(slideTimer);
 
-    slideTimer = setInterval(() => {
-        showSlide(currentSlide + 1);
-    }, 4000);
+    if (slides.length > 1) {
+        slideTimer = setInterval(() => {
+            showSlide(currentSlide + 1);
+        }, 4000);
+    }
 }
 
 document.getElementById("prevBtn").addEventListener("click", () => {
@@ -643,3 +673,20 @@ displayMenu();
 displayCart();
 showSlide(0);
 startSlider();
+
+// Keep cart layout correct if screen orientation changes.
+window.addEventListener("resize", () => {
+    if (!isMobileScreen()) {
+        cartSection.classList.remove("mobile-open");
+        mobileCartToggle.textContent = `View Cart (${cart.reduce((sum, item) => sum + item.quantity, 0)})`;
+        mobileCartToggle.setAttribute("aria-expanded", "false");
+    }
+});
+if (window.innerWidth <= 800) {
+    setTimeout(() => {
+        document.getElementById("cart").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }, 200);
+}
