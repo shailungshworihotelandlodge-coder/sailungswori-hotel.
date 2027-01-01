@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -77,8 +78,19 @@
     <aside class="cart-section" id="cart">
 
         <div class="cart-heading">
-            <h2>Your Cart</h2>
-            <span id="cartCount">0 items</span>
+            <div>
+                <h2>Your Cart</h2>
+                <span id="cartCount">0 items</span>
+            </div>
+
+            <button
+                type="button"
+                class="mobile-cart-toggle"
+                id="mobileCartToggle"
+                aria-expanded="false"
+            >
+                View Cart
+            </button>
         </div>
 
         <div id="cartItems" class="cart-items">
@@ -90,17 +102,14 @@
             <strong>Rs. <span id="total">0</span></strong>
         </div>
 
-        <!-- WhatsApp order: no name or phone fields -->
         <button class="order-button whatsapp-order" id="whatsapp">
             Order Through WhatsApp
         </button>
 
-        <!-- Non-WhatsApp order -->
         <button class="order-button sheet-order" id="showOnlineForm">
             Order Without WhatsApp
         </button>
 
-        <!-- Only shown when customer chooses non-WhatsApp ordering -->
         <div class="customer-form" id="customerForm" hidden>
             <h3>Customer Details</h3>
 
@@ -138,7 +147,6 @@
 
 </main>
 
-<!-- Food photo popup -->
 <dialog id="foodDialog" class="food-dialog">
     <button class="dialog-close" id="closeDialog" aria-label="Close">&times;</button>
 
