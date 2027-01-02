@@ -43,14 +43,20 @@
         </div>
     </div>
 
-    <button class="banner-arrow prev" id="prevBtn" aria-label="Previous banner">&#10094;</button>
-    <button class="banner-arrow next" id="nextBtn" aria-label="Next banner">&#10095;</button>
+    <button type="button" class="banner-arrow prev" id="prevBtn" aria-label="Previous banner">&#10094;</button>
+    <button type="button" class="banner-arrow next" id="nextBtn" aria-label="Next banner">&#10095;</button>
     <div class="banner-dots" id="dots"></div>
 </section>
 
 <main class="page-container">
 
     <section class="menu-section">
+
+        <div class="kitchen-notice" id="kitchenNotice" hidden>
+            <strong>Sorry, kitchen closed.</strong> Kitchen hours are 5:00 AM to 10:00 PM (Nepal Time).
+            Contact: <a href="tel:9810031418">9810031418</a>,
+            <a href="tel:9813494881">9813494881</a>
+        </div>
 
         <div class="room-notice" id="roomNotice" hidden>
             Ordering for Room <strong id="roomNumber"></strong>
@@ -101,11 +107,21 @@
             <strong>Rs. <span id="total">0</span></strong>
         </div>
 
-        <button class="order-button whatsapp-order" id="whatsapp">
+        <div class="kitchen-closed-box" id="kitchenClosedBox" hidden>
+            <p><strong>Sorry, kitchen closed.</strong></p>
+            <p>Open 5:00 AM – 10:00 PM (Nepal Time)</p>
+            <p>
+                Contact:
+                <a href="tel:9810031418">9810031418</a> /
+                <a href="tel:9813494881">9813494881</a>
+            </p>
+        </div>
+
+        <button type="button" class="order-button whatsapp-order" id="whatsapp">
             Order Through WhatsApp
         </button>
 
-        <button class="order-button sheet-order" id="showOnlineForm">
+        <button type="button" class="order-button sheet-order" id="showOnlineForm">
             Order Without WhatsApp
         </button>
 
@@ -128,16 +144,16 @@
                 autocomplete="tel"
             >
 
-            <button class="order-button sheet-order" id="submitOnlineOrder">
+            <button type="button" class="order-button sheet-order" id="submitOnlineOrder">
                 Submit Order
             </button>
 
-            <button class="cancel-button" id="cancelOnlineOrder">
+            <button type="button" class="cancel-button" id="cancelOnlineOrder">
                 Cancel
             </button>
         </div>
 
-        <button class="clear-button" id="clearCart">Clear Cart</button>
+        <button type="button" class="clear-button" id="clearCart">Clear Cart</button>
 
         <p class="cart-note">
             Your order will be sent to the hotel for confirmation.
@@ -149,13 +165,14 @@
 <!-- FOOD PHOTO POPUP -->
 
 <dialog id="foodDialog" class="food-dialog">
-    <button class="dialog-close" id="closeDialog" aria-label="Close">&times;</button>
+    <button type="button" class="dialog-close" id="closeDialog" aria-label="Close">&times;</button>
 
-    <img id="foodPhoto" src="" alt="Selected food">
+    <img id="foodPhoto" alt="Selected food">
 
     <div class="dialog-content">
         <h2 id="foodTitle"></h2>
         <p id="foodCategory"></p>
+        <p id="foodAvailability" class="availability-label"></p>
         <h3>Rs. <span id="foodPrice"></span></h3>
 
         <label for="foodDescription">Description / Special Request</label>
@@ -165,7 +182,7 @@
             placeholder="Write your special request here..."
         ></textarea>
 
-        <button class="order-button sheet-order" id="popupAdd">
+        <button type="button" class="order-button sheet-order" id="popupAdd">
             Add to Cart
         </button>
     </div>
@@ -187,6 +204,11 @@
         </p>
 
         <div class="confirmation-details">
+
+            <div class="confirmation-info">
+                <span>Order ID</span>
+                <strong id="confirmationOrderId"></strong>
+            </div>
 
             <div class="confirmation-info">
                 <span>Customer Name</span>
