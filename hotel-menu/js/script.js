@@ -197,6 +197,56 @@ function escapeHTML(value) {
 }
 
 // ======================================
+// GOOGLE SHEET AVAILABILITY SYNC
+// ======================================
+
+function parseAvailabilityValue(value) {
+    if (typeof value === "boolean") return value;
+    const normalized = String(value ?? "").trim().toLowerCase();
+    if (["false", "no", "0", "unavailable", "out of stock"].includes(normalized)) return false;
+    if (["true", "yes", "1", "available", "in stock"].includes(normalized)) return true;
+    return true;
+}
+
+function applyAvailabilityMap(rawMap) {
+    if (!rawMap || typeof rawMap !== "object") return;
+
+    const normalizedMap = {};
+    Object.entries(rawMap).forEach(([key, val]) => {
+        const cleanKey = String(key || "").trim().toLowerCase();
+        if (cleanKey) normalizedMap[cleanKey] = parseAvailabilityValue(val);
+    });
+
+    menu.forEach(item => {
+        const key = item.name.trim().toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(normalizedMap, key)) {
+            item.available = normalizedMap[key];
+        }
+    });
+}
+
+async function syncMenuAvailabilityFromSheet() {
+    try {
+        const separator = GOOGLE_SCRIPT_URL.includes("?") ? "&" : "?";
+        const url = `${GOOGLE_SCRIPT_URL}${separator}action=availability&_t=${Date.now()}`;
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) return;
+
+        const data = await response.json();
+        if (!data || data.success !== true || !data.availability) return;
+
+        applyAvailabilityMap(data.availability);
+        displayMenu();
+
+        if (foodDialog.open && selectedFoodIndex !== null) {
+            openFoodPopup(selectedFoodIndex);
+        }
+    } catch (error) {
+        console.warn("Availability sync skipped:", error);
+    }
+}
+
+// ======================================
 // MOBILE CART
 // ======================================
 
@@ -346,7 +396,9 @@ function openFoodPopup(index) {
     popupAdd.disabled = !isAvailable;
     popupAdd.textContent = isAvailable ? "Add to Cart" : "Unavailable";
 
-    foodDialog.showModal();
+    if (!foodDialog.open) {
+        foodDialog.showModal();
+    }
 }
 
 document.getElementById("closeDialog").addEventListener("click", () => foodDialog.close());
@@ -684,7 +736,11 @@ submitOnlineOrderButton.addEventListener("click", async () => {
             notice.style.cssText = "padding:12px;margin-top:12px;border-radius:8px;background:#fff3cd;color:#664d03;";
             submitOnlineOrderButton.insertAdjacentElement("beforebegin", notice);
         }
-        notice.textContent = `Sorry, kitchen closed or could not verify order. Contact: ${HOTEL_CONTACT_NUMBERS.join(" / ")}`;
+        const reason = error && error.message && error.message !== "confirmation_not_received"
+            ? error.message
+            : `Sorry, kitchen closed or could not verify order. Contact: ${HOTEL_CONTACT_NUMBERS.join(" / ")}`;
+        notice.textContent = reason;
+        syncMenuAvailabilityFromSheet();
     } finally {
         isSubmittingOrder = false;
         if (!orderSubmissionUncertain) {
@@ -767,7 +823,10 @@ displayCategories();
 displayMenu();
 displayCart();
 updateKitchenStatusUI();
+startSlider();
+syncMenuAvailabilityFromSheet();
 setInterval(updateKitchenStatusUI, 60000);
+setInterval(syncMenuAvailabilityFromSheet, 60000);
 
 function toggleKitchenPreview() {
     previewKitchenClosed = !previewKitchenClosed;
@@ -810,35 +869,34 @@ function mountKitchenPreviewToggle() {
     document.body.appendChild(btn);
 }
 
-window.addEventListener("keydown", event => {
+document.addEventListener("keydown", event => {
     if ((event.ctrlKey || event.metaKey) && event.altKey && event.key.toLowerCase() === "k") {
+        event.preventDefault();
         if (!document.getElementById("kitchenPreviewToggle")) {
-            const tempBtn = document.createElement("button");
-            tempBtn.id = "kitchenPreviewToggle";
-            tempBtn.style.display = "none";
-            document.body.appendChild(tempBtn);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.id = "kitchenPreviewToggle";
+            btn.textContent = "Closed Preview: OFF";
+            btn.style.cssText = [
+                "position:fixed",
+                "left:14px",
+                "bottom:14px",
+                "z-index:2000",
+                "padding:9px 13px",
+                "border:1px solid #e7d4bd",
+                "border-radius:8px",
+                "background:#3d291e",
+                "color:#fff",
+                "font-size:12px",
+                "font-weight:bold",
+                "cursor:pointer",
+                "box-shadow:0 4px 14px rgba(0,0,0,0.25)"
+            ].join(";");
+            btn.addEventListener("click", toggleKitchenPreview);
+            document.body.appendChild(btn);
         }
         toggleKitchenPreview();
-        alert(
-            previewKitchenClosed
-                ? "Kitchen Closed preview is ON."
-                : "Kitchen Closed preview is OFF."
-        );
     }
 });
 
 mountKitchenPreviewToggle();
-
-if (slides.length > 0) {
-    showSlide(0);
-    startSlider();
-}
-
-window.addEventListener("resize", () => {
-    if (!isMobileScreen()) {
-        cartSection.classList.remove("mobile-open");
-        const quantity = cart.reduce((sum, item) => sum + item.quantity, 0);
-        mobileCartToggle.textContent = `View Cart (${quantity})`;
-        mobileCartToggle.setAttribute("aria-expanded", "false");
-    }
-});
