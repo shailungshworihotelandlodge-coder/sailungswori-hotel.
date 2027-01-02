@@ -1,0 +1,63 @@
+Food Name,Available
+Milk Tea,TRUE
+Black Tea,TRUE
+Hot Lemon,TRUE
+Boiled Egg,TRUE
+Poached Egg,TRUE
+Egg Bread,TRUE
+Toast Omelette,TRUE
+Bread Jam,TRUE
+Masala Omelette,TRUE
+Egg Chauchau,TRUE
+Buff Chowmein,TRUE
+Chicken Chowmein,TRUE
+Veg Chowmein,TRUE
+Mix Chowmein,TRUE
+Buff Thukpa,TRUE
+Veg Thukpa,TRUE
+Chicken Thukpa,TRUE
+French Fries,TRUE
+Bhatmas Sadheko,TRUE
+Chicken Roast,TRUE
+Bhutan,FALSE
+Chauchau Sadheko,TRUE
+Buff Chilly,TRUE
+Chicken Chilly,TRUE
+Buff Fry,TRUE
+Chicken Fry,TRUE
+Chicken Curry,TRUE
+Curry Chiura,TRUE
+Buff Khaja Set,TRUE
+Chicken Khaja Set,TRUE
+Veg Khaja Set,TRUE
+Chicken Khana,TRUE
+Buff Khana,TRUE
+Veg Khana,TRUE
+Mutton Khana,FALSE
+Chicken Fried Rice,TRUE
+Buff Fry Rice,TRUE
+Mix Fry Rice,TRUE
+Buff Sausage,TRUE
+Chicken Sausage,FALSE
+Buff Momo,TRUE
+Chicken Momo,FALSE
+C. Momo,TRUE
+Chilly Momo,TRUE
+Kothey Momo,TRUE
+Americano,TRUE
+Latte,TRUE
+Cappuccino,TRUE
+Iced Americano,TRUE
+Iced Latte,TRUE
+Iced Cappuccino,TRUE
+Iced Flat White,TRUE
+Iced Mocha,TRUE
+Iced Honey Latte,TRUE
+Oreo Frappe,TRUE
+Banana Milkshake,TRUE
+Chocolate Milkshake,TRUE
+Sweet Lassi,TRUE
+Masala Coke,TRUE
+Espresso Bomb,TRUE
+Hot Chocolate,TRUE
+Virgin Mojito,TRUE
